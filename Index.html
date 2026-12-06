@@ -1,36 +1,742 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Controle de Estoque</title>
     <link href="Estilos/estilos01.css" rel="stylesheet" />
 </head>
 <body>
     
-    <!-- 4 níveis de título -->
-    <h1>Meu título principal</h1>
-    <h2>Meu título de alto nível</h2>
-    <h3>Meu subtítulo</h3>
-    <h4>Meu segundo subtítulo</h4>
-    <p class = "p">Este é um parágrafo simples</p>
+    <header class="janela">
+        <div class="titulo">
+            <div>
+                <p class="sobrelinha">GESTÃO DE OPERAÇÕES</p>
+                <h1>Controle de estoque</h1>
+            </div>
+            <span class="status">Painel</span>
+        </div>
 
-    <p style="font-size: 1.125em;">Test ...</p>
-    
-    Test ...
-    t111
-    
-    <p style="font-size: 1.25em;">Test ...</p>
+        <nav class="conteudo" aria-label="Menu de estoque">
+            <div class="grupo-menu">
+                <button type="button" class="item-menu menu-gatilho"
+                    aria-expanded="false" aria-controls="abas-estoque">
+                    Estoque <span aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="abas-menu" id="abas-estoque" hidden>
+                    <button type="button" class="aba-menu"
+                        data-titulo="Visão geral" data-descricao="Resumo do controle de estoque.">
+                        Visão geral
+                    </button>
+                    <button type="button" class="aba-menu"
+                        data-titulo="Produtos" data-descricao="Consulta e cadastro de produtos.">
+                        Produtos
+                    </button>
+                    <button type="button" class="aba-menu"
+                        data-titulo="Entradas" data-descricao="Registro de produtos recebidos.">
+                        Entradas
+                    </button>
+                    <button type="button" class="aba-menu"
+                        data-titulo="Saídas" data-descricao="Registro de produtos retirados.">
+                        Saídas
+                    </button>
+                    <button type="button" class="aba-menu"
+                        data-titulo="Grade de aulas" data-descricao="Monte uma grade semanal arrastando aulas para os horários." data-tipo="grade-aulas">
+                        Grade de aulas
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
 
-    tetstte 
-    <p>Este é um parágrafo simples</p>
-    <p>Na Mozilla, somos uma comunidade global de</p>
-        <ul>
-        <li>tecnólogos</li>
-        <li>pensadores</li>
-        <li>construtores</li>
-        </ul>
-    <p>trabalhando juntos ...</p>
+    <main class="area-trabalho" aria-label="Área de trabalho">
+        <p class="estado-vazio" id="estado-vazio">Passe o mouse em Estoque e selecione uma aba.</p>
+    </main>
+
+    <script>
+        const grupoMenu = document.querySelector('.grupo-menu');
+        const gatilhoMenu = document.querySelector('.menu-gatilho');
+        const abasMenu = document.querySelector('.abas-menu');
+        const areaTrabalho = document.querySelector('.area-trabalho');
+        const estadoVazio = document.querySelector('#estado-vazio');
+        let nivelJanela = 1000;
+
+        function abrirAbas() {
+            abasMenu.hidden = false;
+            gatilhoMenu.setAttribute('aria-expanded', 'true');
+        }
+
+        function fecharAbas() {
+            abasMenu.hidden = true;
+            gatilhoMenu.setAttribute('aria-expanded', 'false');
+        }
+
+        async function moverParaOutroMonitor(janela, aba) {
+            const endereco = new URL(window.location.href);
+            endereco.searchParams.set('painel', aba.dataset.titulo);
+            endereco.searchParams.set('descricao', aba.dataset.descricao);
+            const tokenTransferencia = `${Date.now()}-${Math.random()}`;
+            endereco.searchParams.set('transferencia', tokenTransferencia);
+
+            let promessaDetalhesTelas = null;
+            if (typeof window.getScreenDetails === 'function') {
+                try {
+                    promessaDetalhesTelas = window.getScreenDetails();
+                } catch {
+                    promessaDetalhesTelas = null;
+                }
+            }
+
+            let popup = null;
+            function concluirTransferencia(evento) {
+                if (
+                    !popup
+                    ||
+                    evento.source !== popup
+                    || evento.data?.tipo !== 'painel-carregado'
+                    || evento.data.token !== tokenTransferencia
+                ) return;
+
+                window.removeEventListener('message', concluirTransferencia);
+                janela.remove();
+                estadoVazio.hidden = areaTrabalho.querySelectorAll('.janela-flutuante').length !== 0;
+            }
+
+            window.addEventListener('message', concluirTransferencia);
+            popup = window.open(endereco.href, '_blank', 'popup=yes,width=460,height=360');
+            if (!popup) {
+                window.removeEventListener('message', concluirTransferencia);
+                window.alert('O navegador bloqueou a nova janela. Permita pop-ups para mover este painel.');
+                return;
+            }
+
+            function destacarParaMoverManualmente() {
+                window.alert('O navegador não autorizou o posicionamento automático. O painel foi aberto em uma janela separada; arraste a barra superior dessa janela para o outro monitor.');
+            }
+
+            if (!promessaDetalhesTelas) {
+                destacarParaMoverManualmente();
+                return;
+            }
+
+            try {
+                const detalhesTelas = await promessaDetalhesTelas;
+                const telaDestino = detalhesTelas.screens.find(
+                    (tela) => tela !== detalhesTelas.currentScreen
+                );
+
+                if (!telaDestino) {
+                    destacarParaMoverManualmente();
+                    return;
+                }
+
+                const largura = Math.min(460, telaDestino.availWidth);
+                const altura = Math.min(360, telaDestino.availHeight);
+                const esquerda = telaDestino.availLeft + Math.max(
+                    0,
+                    Math.round((telaDestino.availWidth - largura) / 2)
+                );
+                const topo = telaDestino.availTop + Math.max(
+                    0,
+                    Math.round((telaDestino.availHeight - altura) / 2)
+                );
+                popup.moveTo(esquerda, topo);
+                popup.resizeTo(largura, altura);
+            } catch (erro) {
+                if (erro.name === 'NotAllowedError' || erro.name === 'SecurityError') {
+                    destacarParaMoverManualmente();
+                    return;
+                }
+
+                window.removeEventListener('message', concluirTransferencia);
+                popup.close();
+                window.alert(`Não foi possível acessar ou posicionar os monitores (${erro.name}: ${erro.message}). Verifique a permissão de posicionamento de janelas do navegador.`);
+            }
+        }
+
+        grupoMenu.addEventListener('pointerenter', (event) => {
+            if (event.pointerType === 'mouse') abrirAbas();
+        });
+
+        grupoMenu.addEventListener('pointerleave', () => {
+            if (!grupoMenu.contains(document.activeElement)) fecharAbas();
+        });
+
+        gatilhoMenu.addEventListener('focus', abrirAbas);
+        gatilhoMenu.addEventListener('click', abrirAbas);
+        grupoMenu.addEventListener('focusout', (event) => {
+            if (!grupoMenu.contains(event.relatedTarget)) fecharAbas();
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!grupoMenu.contains(event.target)) fecharAbas();
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') fecharAbas();
+        });
+
+        function trazerParaFrente(janela) {
+            janela.style.zIndex = String(++nivelJanela);
+        }
+
+        function tornarArrastavel(janela, barra) {
+            let arraste = null;
+
+            barra.addEventListener('pointerdown', (event) => {
+                if (event.target.closest('button') || janela.classList.contains('maximizada')) return;
+
+                const limiteJanela = janela.getBoundingClientRect();
+                const limiteArea = areaTrabalho.getBoundingClientRect();
+                janela.style.left = `${limiteJanela.left - limiteArea.left}px`;
+                janela.style.top = `${limiteJanela.top - limiteArea.top}px`;
+                arraste = {
+                    pointerId: event.pointerId,
+                    deslocamentoX: event.clientX - limiteJanela.left,
+                    deslocamentoY: event.clientY - limiteJanela.top
+                };
+                barra.setPointerCapture(event.pointerId);
+                trazerParaFrente(janela);
+            });
+
+            barra.addEventListener('pointermove', (event) => {
+                if (!arraste || event.pointerId !== arraste.pointerId) return;
+
+                const limiteArea = areaTrabalho.getBoundingClientRect();
+                const x = Math.max(0, Math.min(
+                    event.clientX - limiteArea.left - arraste.deslocamentoX,
+                    areaTrabalho.clientWidth - janela.offsetWidth
+                ));
+                const y = Math.max(0, Math.min(
+                    event.clientY - limiteArea.top - arraste.deslocamentoY,
+                    areaTrabalho.clientHeight - janela.offsetHeight
+                ));
+
+                janela.style.left = `${x}px`;
+                janela.style.top = `${y}px`;
+            });
+
+            barra.addEventListener('pointerup', () => {
+                arraste = null;
+            });
+
+            barra.addEventListener('pointercancel', () => {
+                arraste = null;
+            });
+        }
+
+        function montarGradeAulas(container) {
+            const diasSemana = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+            const aulas = [
+                { id: 'aula-1', nome: 'Matemática - INT', grupoId: 'matematica', tipo: 'inteira' },
+                { id: 'aula-2', nome: 'Matemática - 1 div', grupoId: 'matematica', tipo: 'divisao', divisao: 1 },
+                { id: 'aula-3', nome: 'Matemática - 2 div', grupoId: 'matematica', tipo: 'divisao', divisao: 2 },
+                { id: 'aula-4', nome: 'Português - INT', grupoId: 'portugues', tipo: 'inteira' },
+                { id: 'aula-5', nome: 'Ciências - INT', grupoId: 'ciencias', tipo: 'inteira' }
+            ];
+            const horariosOcupados = new Map();
+            const horariosBloqueados = new Set();
+            let aulaSelecionada = null;
+            let proximoId = 6;
+            let proximoGrupoId = 1;
+
+            container.classList.add('conteudo-grade-aulas');
+
+            const layout = document.createElement('div');
+            layout.className = 'grade-layout';
+
+            const painelAulas = document.createElement('aside');
+            painelAulas.className = 'painel-aulas';
+            const tituloAulas = document.createElement('h3');
+            tituloAulas.textContent = 'Aulas';
+            const formularioAula = document.createElement('form');
+            formularioAula.className = 'formulario-aula';
+            const entradaAula = document.createElement('input');
+            entradaAula.type = 'text';
+            entradaAula.maxLength = 36;
+            entradaAula.placeholder = 'Nova aula';
+            entradaAula.setAttribute('aria-label', 'Nome da nova aula');
+            entradaAula.required = true;
+            const tipoAula = document.createElement('select');
+            tipoAula.setAttribute('aria-label', 'Tipo de aula');
+            const opcaoInteira = document.createElement('option');
+            opcaoInteira.value = 'inteira';
+            opcaoInteira.textContent = 'Aula inteira (INT)';
+            const opcaoDividida = document.createElement('option');
+            opcaoDividida.value = 'dividida';
+            opcaoDividida.textContent = 'Duas divisões';
+            tipoAula.append(opcaoInteira, opcaoDividida);
+            const adicionarAula = document.createElement('button');
+            adicionarAula.type = 'submit';
+            adicionarAula.textContent = 'Adicionar';
+            formularioAula.append(entradaAula, tipoAula, adicionarAula);
+            const listaAulas = document.createElement('ul');
+            listaAulas.className = 'lista-aulas';
+            painelAulas.append(tituloAulas, formularioAula, listaAulas);
+
+            const painelGrade = document.createElement('section');
+            painelGrade.className = 'painel-grade';
+            const formularioGrade = document.createElement('form');
+            formularioGrade.className = 'configuracao-grade';
+            const campoDias = document.createElement('label');
+            campoDias.textContent = 'Dias';
+            const entradaDias = document.createElement('input');
+            entradaDias.type = 'number';
+            entradaDias.min = '1';
+            entradaDias.max = '7';
+            entradaDias.value = '5';
+            entradaDias.setAttribute('aria-label', 'Quantidade de dias');
+            campoDias.append(entradaDias);
+            const campoHorarios = document.createElement('label');
+            campoHorarios.textContent = 'Horários por dia';
+            const entradaHorarios = document.createElement('input');
+            entradaHorarios.type = 'number';
+            entradaHorarios.min = '1';
+            entradaHorarios.max = '12';
+            entradaHorarios.value = '6';
+            entradaHorarios.setAttribute('aria-label', 'Quantidade de horários por dia');
+            campoHorarios.append(entradaHorarios);
+            const atualizarGrade = document.createElement('button');
+            atualizarGrade.type = 'submit';
+            atualizarGrade.textContent = 'Atualizar grade';
+            formularioGrade.append(campoDias, campoHorarios, atualizarGrade);
+
+            const rolagemGrade = document.createElement('div');
+            rolagemGrade.className = 'rolagem-grade';
+            const grade = document.createElement('div');
+            grade.className = 'grade-horarios';
+            grade.setAttribute('role', 'grid');
+            rolagemGrade.append(grade);
+            const estadoGrade = document.createElement('p');
+            estadoGrade.className = 'estado-grade';
+            estadoGrade.setAttribute('aria-live', 'polite');
+            estadoGrade.textContent = 'Grade pronta';
+            painelGrade.append(formularioGrade, rolagemGrade, estadoGrade);
+            layout.append(painelAulas, painelGrade);
+            container.append(layout);
+
+            function informar(mensagem) {
+                estadoGrade.textContent = mensagem;
+            }
+
+            function chaveParte(chaveHorario, indiceParte) {
+                return `${chaveHorario}-${indiceParte}`;
+            }
+
+            function obterEstadoHorario(chave) {
+                return horariosOcupados.get(chave) || { inteira: null, partes: [null, null] };
+            }
+
+            function limparHorarioVazio(chave, estado) {
+                if (!estado.inteira && estado.partes.every((idAula) => !idAula)) {
+                    horariosOcupados.delete(chave);
+                }
+            }
+
+            function colocarAula(idAula, chave, indiceParte, dia, hora) {
+                const aula = aulas.find((item) => item.id === idAula);
+                if (!aula) return;
+
+                const estado = obterEstadoHorario(chave);
+                if (aula.tipo === 'inteira') {
+                    if (horariosBloqueados.has(chaveParte(chave, 0)) || horariosBloqueados.has(chaveParte(chave, 1))) {
+                        informar('A aula inteira precisa de duas partes livres');
+                        return;
+                    }
+                    if (estado.inteira || estado.partes.some(Boolean)) {
+                        informar('O horário já tem uma aula ou divisão');
+                        return;
+                    }
+                    estado.inteira = aula.id;
+                } else {
+                    const parteCorreta = aula.divisao - 1;
+                    if (indiceParte !== parteCorreta) {
+                        informar(`Arraste ${aula.nome} para a parte ${aula.divisao}`);
+                        return;
+                    }
+                    if (horariosBloqueados.has(chaveParte(chave, indiceParte))) {
+                        informar(`A parte ${aula.divisao} deste horário está bloqueada`);
+                        return;
+                    }
+                    if (estado.inteira) {
+                        informar('Este horário está ocupado por uma aula inteira');
+                        return;
+                    }
+                    if (estado.partes[indiceParte]) {
+                        informar('Esta metade já tem uma aula');
+                        return;
+                    }
+                    const idOutraParte = estado.partes[1 - indiceParte];
+                    if (idOutraParte) {
+                        const outraAula = aulas.find((item) => item.id === idOutraParte);
+                        if (outraAula?.grupoId !== aula.grupoId || outraAula?.divisao === aula.divisao) {
+                            informar('As duas metades do horário precisam ser divisões da mesma aula');
+                            return;
+                        }
+                    }
+                    estado.partes[indiceParte] = aula.id;
+                }
+
+                horariosOcupados.set(chave, estado);
+                informar(`${aula.nome} colocada em ${dia} às ${hora}`);
+                desenharGrade();
+            }
+
+            function desenharAulas() {
+                listaAulas.replaceChildren();
+                aulas.forEach((aula) => {
+                    const linha = document.createElement('li');
+                    const item = document.createElement('button');
+                    item.type = 'button';
+                    item.className = 'item-aula';
+                    item.classList.add(aula.tipo === 'inteira' ? 'item-inteira' : `item-divisao-${aula.divisao}`);
+                    item.draggable = true;
+                    item.textContent = aula.nome;
+                    item.setAttribute('aria-pressed', String(aulaSelecionada === aula.id));
+                    item.addEventListener('click', () => {
+                        aulaSelecionada = aula.id;
+                        desenharAulas();
+                        informar(`Selecionada: ${aula.nome}`);
+                    });
+                    item.addEventListener('dragstart', (evento) => {
+                        aulaSelecionada = aula.id;
+                        evento.dataTransfer.setData('text/plain', aula.id);
+                        evento.dataTransfer.effectAllowed = 'copy';
+                    });
+
+                    const remover = document.createElement('button');
+                    remover.type = 'button';
+                    remover.className = 'remover-aula';
+                    remover.textContent = '×';
+                    remover.setAttribute('aria-label', `Remover ${aula.nome}`);
+                    remover.addEventListener('click', () => {
+                        const indice = aulas.findIndex((itemAtual) => itemAtual.id === aula.id);
+                        aulas.splice(indice, 1);
+                        for (const [chave, estado] of horariosOcupados) {
+                            if (estado.inteira === aula.id) estado.inteira = null;
+                            estado.partes = estado.partes.map((idAula) => idAula === aula.id ? null : idAula);
+                            limparHorarioVazio(chave, estado);
+                        }
+                        if (aulaSelecionada === aula.id) aulaSelecionada = null;
+                        desenharAulas();
+                        desenharGrade();
+                        informar(`${aula.nome} removida`);
+                    });
+                    linha.append(item, remover);
+                    listaAulas.append(linha);
+                });
+            }
+
+            function desenharGrade() {
+                const quantidadeDias = Number(entradaDias.value);
+                const quantidadeHorarios = Number(entradaHorarios.value);
+                grade.replaceChildren();
+                grade.style.gridTemplateColumns = `58px repeat(${quantidadeDias}, minmax(104px, 1fr))`;
+
+                const cabecalhoHora = document.createElement('div');
+                cabecalhoHora.className = 'cabecalho-grade';
+                cabecalhoHora.textContent = 'Hora';
+                grade.append(cabecalhoHora);
+                diasSemana.slice(0, quantidadeDias).forEach((dia) => {
+                    const cabecalhoDia = document.createElement('div');
+                    cabecalhoDia.className = 'cabecalho-grade';
+                    cabecalhoDia.textContent = dia;
+                    grade.append(cabecalhoDia);
+                });
+
+                for (let indiceHorario = 0; indiceHorario < quantidadeHorarios; indiceHorario += 1) {
+                    const hora = document.createElement('div');
+                    hora.className = 'rotulo-hora';
+                    hora.textContent = `${String(8 + indiceHorario).padStart(2, '0')}:00`;
+                    grade.append(hora);
+
+                    for (let indiceDia = 0; indiceDia < quantidadeDias; indiceDia += 1) {
+                        const chave = `${indiceDia}-${indiceHorario}`;
+                        const estado = obterEstadoHorario(chave);
+                        const celula = document.createElement('div');
+                        celula.className = `celula-grade${estado.inteira ? ' celula-inteira' : ''}`;
+                        const partes = document.createElement('div');
+                        partes.className = 'partes-horario';
+
+                        function criarParte(indiceParte) {
+                            const chaveParteAtual = chaveParte(chave, indiceParte);
+                            const bloqueado = horariosBloqueados.has(chaveParteAtual);
+                            const aulaNaParte = aulas.find((aula) => aula.id === estado.partes[indiceParte]);
+                            const metade = document.createElement('div');
+                            metade.className = `metade-horario${bloqueado ? ' bloqueada' : ''}`;
+
+                            const destino = document.createElement('button');
+                            destino.type = 'button';
+                            destino.className = 'destino-aula';
+                            destino.textContent = bloqueado
+                                ? 'Bloqueado'
+                                : aulaNaParte?.tipo === 'divisao'
+                                    ? `${aulaNaParte.divisao} div`
+                                    : aulaNaParte?.nome || `${indiceParte + 1} div`;
+                            destino.setAttribute('aria-label', `${diasSemana[indiceDia]} às ${hora.textContent}, parte ${indiceParte + 1}: ${destino.textContent}`);
+                            destino.title = aulaNaParte?.nome || `Parte ${indiceParte + 1}`;
+                            destino.disabled = bloqueado || Boolean(estado.inteira);
+                            destino.addEventListener('click', () => {
+                                if (aulaSelecionada) {
+                                    colocarAula(aulaSelecionada, chave, indiceParte, diasSemana[indiceDia], hora.textContent);
+                                } else if (aulaNaParte) {
+                                    estado.partes[indiceParte] = null;
+                                    limparHorarioVazio(chave, estado);
+                                    informar(`${aulaNaParte.nome} removida de ${diasSemana[indiceDia]} às ${hora.textContent}`);
+                                    desenharGrade();
+                                }
+                            });
+                            destino.addEventListener('dragover', (evento) => {
+                                if (!bloqueado && !estado.inteira) evento.preventDefault();
+                            });
+                            destino.addEventListener('drop', (evento) => {
+                                evento.preventDefault();
+                                colocarAula(evento.dataTransfer.getData('text/plain'), chave, indiceParte, diasSemana[indiceDia], hora.textContent);
+                            });
+
+                            const bloqueio = document.createElement('button');
+                            bloqueio.type = 'button';
+                            bloqueio.className = 'bloquear-horario';
+                            bloqueio.textContent = bloqueado ? 'Liberar' : 'Bloquear';
+                            bloqueio.setAttribute('aria-label', `${bloqueado ? 'Desbloquear' : 'Bloquear'} parte ${indiceParte + 1}, ${diasSemana[indiceDia]} às ${hora.textContent}`);
+                            bloqueio.addEventListener('click', () => {
+                                if (!bloqueado && (estado.inteira || estado.partes[indiceParte])) {
+                                    informar('Remova a aula desta parte antes de bloqueá-la');
+                                    return;
+                                }
+                                if (bloqueado) {
+                                    horariosBloqueados.delete(chaveParteAtual);
+                                } else {
+                                    horariosBloqueados.add(chaveParteAtual);
+                                }
+                                desenharGrade();
+                            });
+                            metade.append(destino, bloqueio);
+                            return metade;
+                        }
+
+                        if (estado.inteira) {
+                            const aulaInteira = aulas.find((aula) => aula.id === estado.inteira);
+                            const destinoInteiro = document.createElement('button');
+                            destinoInteiro.type = 'button';
+                            destinoInteiro.className = 'destino-aula aula-inteira';
+                            destinoInteiro.textContent = aulaInteira?.nome || 'Aula inteira';
+                            destinoInteiro.setAttribute('aria-label', `${diasSemana[indiceDia]} às ${hora.textContent}: ${destinoInteiro.textContent}`);
+                            destinoInteiro.addEventListener('click', () => {
+                                if (aulaSelecionada) {
+                                    colocarAula(aulaSelecionada, chave, 0, diasSemana[indiceDia], hora.textContent);
+                                } else {
+                                    estado.inteira = null;
+                                    limparHorarioVazio(chave, estado);
+                                    informar(`${aulaInteira?.nome || 'Aula'} removida de ${diasSemana[indiceDia]} às ${hora.textContent}`);
+                                    desenharGrade();
+                                }
+                            });
+                            destinoInteiro.addEventListener('dragover', (evento) => evento.preventDefault());
+                            destinoInteiro.addEventListener('drop', (evento) => {
+                                evento.preventDefault();
+                                colocarAula(evento.dataTransfer.getData('text/plain'), chave, 0, diasSemana[indiceDia], hora.textContent);
+                            });
+                            partes.append(destinoInteiro);
+                        } else {
+                            partes.append(criarParte(0), criarParte(1));
+                        }
+
+                        celula.append(partes);
+                        grade.append(celula);
+                    }
+                }
+            }
+
+            formularioAula.addEventListener('submit', (evento) => {
+                evento.preventDefault();
+                const nome = entradaAula.value.trim();
+                if (!nome) return;
+                const grupoId = `grupo-${proximoGrupoId++}`;
+                if (tipoAula.value === 'dividida') {
+                    aulas.push(
+                        { id: `aula-${proximoId++}`, nome: `${nome} - 1 div`, grupoId, tipo: 'divisao', divisao: 1 },
+                        { id: `aula-${proximoId++}`, nome: `${nome} - 2 div`, grupoId, tipo: 'divisao', divisao: 2 }
+                    );
+                } else {
+                    aulas.push({ id: `aula-${proximoId++}`, nome: `${nome} - INT`, grupoId, tipo: 'inteira' });
+                }
+                entradaAula.value = '';
+                desenharAulas();
+                informar(`${nome} adicionada à lista`);
+            });
+
+            formularioGrade.addEventListener('submit', (evento) => {
+                evento.preventDefault();
+                if (!entradaDias.reportValidity() || !entradaHorarios.reportValidity()) return;
+                desenharGrade();
+                informar('Grade atualizada');
+            });
+
+            desenharAulas();
+            desenharGrade();
+        }
+
+        function criarJanela(aba) {
+            const existente = [...areaTrabalho.querySelectorAll('.janela-flutuante')]
+                .find((janela) => janela.dataset.titulo === aba.dataset.titulo);
+
+            if (existente) {
+                trazerParaFrente(existente);
+                existente.focus();
+                return;
+            }
+
+            const janela = document.createElement('section');
+            janela.className = 'janela-flutuante';
+            const ehGradeAulas = aba.dataset.tipo === 'grade-aulas';
+            if (ehGradeAulas) janela.classList.add('grade-aulas');
+            janela.dataset.titulo = aba.dataset.titulo;
+            janela.tabIndex = -1;
+            janela.style.zIndex = String(++nivelJanela);
+
+            const quantidade = areaTrabalho.querySelectorAll('.janela-flutuante').length;
+            const largura = Math.min(ehGradeAulas ? 940 : 420, areaTrabalho.clientWidth - 32);
+            const altura = Math.min(ehGradeAulas ? 620 : 300, areaTrabalho.clientHeight - 32);
+            const posicaoX = Math.min(24 + quantidade * 28, areaTrabalho.clientWidth - largura - 16);
+            const posicaoY = Math.min(24 + quantidade * 28, areaTrabalho.clientHeight - altura - 16);
+            janela.style.left = `${Math.max(16, posicaoX)}px`;
+            janela.style.top = `${Math.max(16, posicaoY)}px`;
+
+            const barra = document.createElement('header');
+            barra.className = 'barra-janela';
+
+            const titulo = document.createElement('h2');
+            titulo.textContent = aba.dataset.titulo;
+            let posicaoAnterior = null;
+
+            const reduzir = document.createElement('button');
+            reduzir.type = 'button';
+            reduzir.className = 'reduzir-janela';
+            reduzir.setAttribute('aria-label', `Reduzir ${aba.dataset.titulo}`);
+            reduzir.textContent = '−';
+
+            const maximizar = document.createElement('button');
+            maximizar.type = 'button';
+            maximizar.className = 'maximizar-janela';
+            maximizar.setAttribute('aria-label', `Maximizar ${aba.dataset.titulo}`);
+            maximizar.textContent = '□';
+
+            const mover = document.createElement('button');
+            mover.type = 'button';
+            mover.className = 'mover-janela';
+            mover.setAttribute('aria-label', `Mover ${aba.dataset.titulo} para outro monitor`);
+            mover.title = 'Mover para outro monitor';
+            mover.textContent = '↗';
+
+            const fechar = document.createElement('button');
+            fechar.type = 'button';
+            fechar.className = 'fechar-janela';
+            fechar.setAttribute('aria-label', `Fechar ${aba.dataset.titulo}`);
+            fechar.textContent = '×';
+
+            const conteudo = document.createElement('div');
+            conteudo.className = 'conteudo-janela';
+            if (ehGradeAulas) {
+                montarGradeAulas(conteudo);
+            } else {
+                conteudo.textContent = aba.dataset.descricao;
+            }
+
+            const controles = document.createElement('div');
+            controles.className = 'controles-janela';
+            controles.append(reduzir, maximizar, mover, fechar);
+
+            barra.append(titulo, controles);
+            janela.append(barra, conteudo);
+            areaTrabalho.append(janela);
+            estadoVazio.hidden = true;
+            tornarArrastavel(janela, barra);
+
+            janela.addEventListener('pointerdown', () => trazerParaFrente(janela));
+            mover.addEventListener('click', () => moverParaOutroMonitor(janela, aba));
+            maximizar.addEventListener('click', () => {
+                const estaMaximizada = !janela.classList.contains('maximizada');
+
+                if (estaMaximizada) {
+                    posicaoAnterior = {
+                        left: janela.style.left,
+                        top: janela.style.top
+                    };
+                    janela.classList.remove('minimizada');
+                    reduzir.textContent = '−';
+                    reduzir.setAttribute('aria-label', `Reduzir ${aba.dataset.titulo}`);
+                    janela.classList.add('maximizada');
+                    janela.style.left = '0px';
+                    janela.style.top = '0px';
+                } else {
+                    janela.classList.remove('maximizada');
+                    janela.style.left = posicaoAnterior.left;
+                    janela.style.top = posicaoAnterior.top;
+                }
+
+                maximizar.setAttribute(
+                    'aria-label',
+                    `${estaMaximizada ? 'Restaurar' : 'Maximizar'} ${aba.dataset.titulo}`
+                );
+                maximizar.textContent = estaMaximizada ? '❐' : '□';
+            });
+            reduzir.addEventListener('click', () => {
+                if (janela.classList.contains('maximizada')) {
+                    janela.classList.remove('maximizada');
+                    janela.style.left = posicaoAnterior.left;
+                    janela.style.top = posicaoAnterior.top;
+                    maximizar.textContent = '□';
+                    maximizar.setAttribute('aria-label', `Maximizar ${aba.dataset.titulo}`);
+                }
+
+                const estaMinimizada = janela.classList.toggle('minimizada');
+                reduzir.textContent = estaMinimizada ? '+' : '−';
+                reduzir.setAttribute(
+                    'aria-label',
+                    `${estaMinimizada ? 'Restaurar' : 'Reduzir'} ${aba.dataset.titulo}`
+                );
+            });
+            fechar.addEventListener('click', () => {
+                if (document.body.classList.contains('janela-em-monitor')) {
+                    window.close();
+                    return;
+                }
+
+                janela.remove();
+                estadoVazio.hidden = areaTrabalho.querySelectorAll('.janela-flutuante').length === 0;
+            });
+
+            janela.focus();
+        }
+
+        document.querySelectorAll('.aba-menu').forEach((aba) => {
+            aba.addEventListener('click', () => {
+                criarJanela(aba);
+                fecharAbas();
+            });
+        });
+
+        const parametros = new URLSearchParams(window.location.search);
+        const tituloPainel = parametros.get('painel');
+        if (tituloPainel) {
+            document.body.classList.add('janela-em-monitor');
+            criarJanela({
+                dataset: {
+                    titulo: tituloPainel,
+                    descricao: parametros.get('descricao') || ''
+                }
+            });
+
+            const tokenTransferencia = parametros.get('transferencia');
+            if (tokenTransferencia && window.opener) {
+                window.opener.postMessage({
+                    tipo: 'painel-carregado',
+                    token: tokenTransferencia
+                }, '*');
+            }
+        }
+    </script>
 
 </body>
 </html>
