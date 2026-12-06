@@ -1,111 +1,67 @@
-:root {
-    font-family: "Segoe UI", Tahoma, sans-serif;
-    color: #20312c;
-    background: #f3f5f2;
-}
-
 * {
     box-sizing: border-box;
 }
 
 html,
 body {
-    width: 100%;
-    height: 100%;
     margin: 0;
+    min-height: 100%;
 }
 
 body {
-    overflow: hidden;
+    color: #20312c;
+    background: #f3f5f2;
+    font-family: "Segoe UI", Tahoma, sans-serif;
 }
 
-.janela {
-    position: fixed;
-    inset: 0 0 auto;
-    height: 20vh;
-    height: 20dvh;
+header {
     display: grid;
     grid-template-rows: auto 1fr;
-    align-content: center;
     gap: 8px;
-    padding: clamp(8px, 2vh, 18px) clamp(16px, 4vw, 48px);
+    min-height: 20vh;
+    padding: 16px 48px;
     color: #f7f8f3;
     background: #183c32;
     border-bottom: 4px solid #d5ef74;
-    box-shadow: 0 8px 24px #172a2226;
-    z-index: 1000;
-}
-
-.titulo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    min-width: 0;
-}
-
-.sobrelinha {
-    margin: 0 0 4px;
-    color: #779b8c;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.titulo .sobrelinha {
-    color: #c1d5ca;
-}
-
-h1,
-h2 {
-    margin: 0;
-    font-family: Georgia, "Times New Roman", serif;
-    font-weight: 500;
 }
 
 h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
     font-size: 22px;
+    font-weight: 500;
 }
 
-.status {
-    padding: 6px 10px;
-    color: #20312c;
-    background: #d5ef74;
-    border-radius: 4px;
-    font-size: 12px;
+nav {
+    align-self: end;
 }
 
-.conteudo {
-    display: flex;
-    align-items: center;
-}
-
-.grupo-menu {
+details {
     position: relative;
     width: fit-content;
 }
 
-.item-menu {
-    flex: 0 0 auto;
+summary {
+    cursor: pointer;
+    list-style: none;
     padding: 9px 14px;
     color: #d7e3dc;
-    background: transparent;
-    border: 0;
     border-bottom: 2px solid transparent;
-    font: inherit;
-    cursor: pointer;
 }
 
-.menu-gatilho:hover,
-.menu-gatilho[aria-expanded="true"] {
+summary::-webkit-details-marker {
+    display: none;
+}
+
+details[open] summary {
     color: #ffffff;
     border-bottom-color: #d5ef74;
 }
 
-.abas-menu {
+.menu-opcoes {
     position: absolute;
     top: 100%;
     left: 0;
-    z-index: 1100;
     min-width: 190px;
     padding: 6px;
     background: #ffffff;
@@ -114,11 +70,7 @@ h1 {
     box-shadow: 0 12px 28px #172a2233;
 }
 
-.abas-menu[hidden] {
-    display: none;
-}
-
-.aba-menu {
+.menu-opcoes button {
     display: block;
     width: 100%;
     padding: 10px 12px;
@@ -131,474 +83,66 @@ h1 {
     cursor: pointer;
 }
 
-.aba-menu:hover,
-.aba-menu:focus-visible {
+.menu-opcoes button:hover,
+.menu-opcoes button:focus-visible {
     background: #edf3ee;
     outline: none;
 }
 
-.area-trabalho {
-    position: relative;
+.area-movimentar {
     height: 80vh;
-    height: 80dvh;
-    margin-top: 20vh;
-    margin-top: 20dvh;
-    overflow: hidden;
-    padding: 16px;
-}
-
-.estado-vazio {
-    position: absolute;
-    inset: 0;
     display: grid;
-    place-items: center;
-    margin: 0;
-    padding: 24px;
-    color: #596961;
-    text-align: center;
+    grid-template-columns: 20% 80%;
 }
 
-.estado-vazio[hidden] {
+.area-movimentar[hidden] {
     display: none;
 }
 
-.janela-flutuante {
-    position: absolute;
-    width: min(420px, calc(100% - 32px));
-    height: min(300px, calc(100% - 32px));
-    min-width: min(260px, calc(100% - 32px));
-    min-height: min(160px, calc(100% - 32px));
+.palavras {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    background: #ffffff;
-    border: 1px solid #aebbb2;
-    border-radius: 5px;
-    box-shadow: 0 12px 30px #172a2230;
-}
-
-.janela-flutuante.grade-aulas {
-    width: min(940px, calc(100% - 32px));
-    height: min(620px, calc(100% - 32px));
-    min-width: min(550px, calc(100% - 32px));
-    min-height: min(360px, calc(100% - 32px));
-}
-
-.janela-flutuante.maximizada {
-    inset: 0;
-    width: auto;
-    height: auto;
-    min-width: 0;
-    min-height: 0;
-    border-radius: 0;
-}
-
-.barra-janela {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 44px;
-    padding: 6px 10px 6px 14px;
-    color: #f7f8f3;
-    background: #183c32;
-    cursor: move;
-    touch-action: none;
-    user-select: none;
-}
-
-.barra-janela h2 {
-    overflow: hidden;
-    margin: 0;
-    font-family: "Segoe UI", Tahoma, sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.controles-janela {
-    display: flex;
-    flex: 0 0 auto;
-    gap: 4px;
-}
-
-.reduzir-janela,
-.maximizar-janela,
-.mover-janela,
-.fechar-janela {
-    width: 30px;
-    height: 30px;
-    flex: 0 0 auto;
-    color: #f7f8f3;
-    background: transparent;
-    border: 0;
-    border-radius: 3px;
-    font-size: 22px;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.reduzir-janela {
-    font-size: 19px;
-}
-
-.maximizar-janela {
-    font-size: 17px;
-}
-
-.mover-janela {
-    font-size: 17px;
-}
-
-.maximizar-janela:hover,
-.fechar-janela:hover {
-    color: #20312c;
-    background: #d5ef74;
-}
-
-.conteudo-janela {
-    overflow: auto;
-    padding: 18px;
-    color: #596961;
-}
-
-.conteudo-grade-aulas {
-    display: flex;
-    min-height: 0;
-    padding: 0;
-    overflow: hidden;
-    color: #20312c;
-}
-
-.grade-layout {
-    display: grid;
-    grid-template-columns: minmax(150px, 20%) minmax(0, 1fr);
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-}
-
-.painel-aulas {
-    min-width: 0;
-    padding: 14px 10px;
-    overflow: auto;
-    background: #f1f5f1;
+    gap: 10px;
+    padding: 16px;
+    background: #edf3ee;
     border-right: 1px solid #d6ded8;
 }
 
-.painel-aulas h3 {
-    margin: 0 0 12px;
-    font-size: 15px;
+.palavras h2,
+.quadro h2 {
+    margin: 0 0 8px;
+    font-size: 16px;
 }
 
-.formulario-aula {
-    display: grid;
-    gap: 7px;
-}
-
-.formulario-aula input,
-.configuracao-grade input {
-    min-width: 0;
-    padding: 7px 8px;
-    color: #20312c;
+.palavra {
+    padding: 10px 12px;
     background: #ffffff;
     border: 1px solid #b9c6bc;
-    border-radius: 3px;
-    font: inherit;
-}
-
-.formulario-aula button,
-.configuracao-grade > button {
-    min-height: 32px;
-    padding: 6px 9px;
-    color: #f7f8f3;
-    background: #28624f;
-    border: 0;
-    border-radius: 3px;
-    font: inherit;
-    cursor: pointer;
-}
-
-.formulario-aula button:hover,
-.configuracao-grade > button:hover {
-    background: #183c32;
-}
-
-.lista-aulas {
-    display: grid;
-    gap: 6px;
-    margin: 12px 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.lista-aulas li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 28px;
-    gap: 3px;
-}
-
-.item-aula {
-    min-width: 0;
-    min-height: 34px;
-    padding: 8px 7px;
-    overflow: hidden;
-    color: #20312c;
-    text-align: left;
-    overflow-wrap: anywhere;
-    white-space: normal;
-    background: #ffffff;
-    border: 1px solid #cbd6ce;
-    border-left: 3px solid #d5ef74;
-    border-radius: 3px;
-    font: inherit;
-    font-size: 12px;
-    line-height: 1.25;
+    border-radius: 4px;
     cursor: grab;
+    user-select: none;
 }
 
-.item-aula[aria-pressed="true"] {
-    background: #e5efd0;
-    border-color: #78934a;
+.palavra:active {
+    cursor: grabbing;
 }
 
-.remover-aula {
-    color: #596961;
-    background: transparent;
-    border: 0;
-    border-radius: 3px;
-    font-size: 19px;
-    cursor: pointer;
-}
-
-.remover-aula:hover {
-    color: #8d3028;
-    background: #f8e9e6;
-}
-
-.painel-grade {
-    display: flex;
-    min-width: 0;
+.quadro {
     min-height: 0;
-    flex-direction: column;
-    padding: 12px 14px 8px;
-}
-
-.configuracao-grade {
+    margin: 16px;
+    padding: 16px;
     display: flex;
-    flex: 0 0 auto;
-    align-items: end;
-    gap: 9px;
-    padding-bottom: 10px;
-}
-
-.configuracao-grade label {
-    display: grid;
-    gap: 4px;
-    color: #596961;
-    font-size: 12px;
-}
-
-.configuracao-grade input {
-    width: 66px;
-    height: 32px;
-}
-
-.rolagem-grade {
-    min-width: 0;
-    min-height: 0;
-    flex: 1;
-    overflow: auto;
-    border-top: 1px solid #d6ded8;
-}
-
-.grade-horarios {
-    display: grid;
-    gap: 5px;
-    min-width: 100%;
-    padding: 9px 0;
-    align-content: start;
-}
-
-.cabecalho-grade {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    padding: 7px 4px;
-    color: #ffffff;
-    text-align: center;
-    background: #28624f;
-    border-radius: 3px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.rotulo-hora {
-    display: grid;
-    place-items: start center;
-    padding-top: 5px;
-    color: #596961;
-    font-size: 11px;
-}
-
-.celula-grade {
-    display: flex;
-    min-width: 0;
-    min-height: 82px;
-    flex-direction: column;
-    padding: 4px;
-    background: #f5f7f4;
-    border: 1px solid #d6ded8;
-    border-radius: 3px;
-}
-
-.celula-inteira {
-    background: #e8f0de;
-    border-color: #9baa7b;
-}
-
-.partes-horario {
-    display: grid;
-    min-height: 0;
-    flex: 1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3px;
-}
-
-.metade-horario {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 3px;
-    padding: 2px;
+    align-content: flex-start;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
     background: #ffffff;
-    border: 1px solid #d6ded8;
-    border-radius: 2px;
+    border: 2px dashed #91a69a;
+    border-radius: 6px;
 }
 
-.metade-horario.bloqueada {
-    background: #f4e9e4;
-    border-color: #dbb8ac;
-}
-
-.destino-aula {
-    min-width: 0;
-    min-height: 28px;
-    flex: 1;
-    padding: 4px;
-    overflow: hidden;
-    color: #20312c;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    background: #ffffff;
-    border: 1px dashed #aebbb2;
-    border-radius: 2px;
-    font: inherit;
-    font-size: 11px;
-    cursor: pointer;
-}
-
-.destino-aula:not(:disabled):hover {
-    background: #e5efd0;
-    border-color: #78934a;
-}
-
-.destino-aula:disabled {
-    color: #7b5145;
-    background: transparent;
-    border-color: transparent;
-    cursor: not-allowed;
-}
-
-.destino-aula.aula-inteira {
-    grid-column: 1 / -1;
+.quadro h2 {
     width: 100%;
-    min-height: 48px;
-    align-self: stretch;
-    background: #e8f0de;
-    border: 1px solid #9baa7b;
-    font-weight: 600;
-}
-
-.bloquear-horario {
-    align-self: flex-end;
-    padding: 1px 2px;
     color: #596961;
-    background: transparent;
-    border: 0;
-    font: inherit;
-    font-size: 9px;
-    cursor: pointer;
 }
 
-.bloquear-horario:hover {
-    color: #8d3028;
-    text-decoration: underline;
-}
-
-.estado-grade {
-    min-height: 16px;
-    margin: 5px 0 0;
-    overflow: hidden;
-    color: #596961;
-    font-size: 11px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.janela-flutuante.minimizada {
-    height: auto;
-    min-height: 0;
-}
-
-.janela-flutuante.minimizada .conteudo-janela {
-    display: none;
-}
-
-.mover-janela:hover {
-    color: #20312c;
-    background: #d5ef74;
-}
-
-body.janela-em-monitor > .janela {
-    display: none;
-}
-
-body.janela-em-monitor .area-trabalho {
-    height: 100vh;
-    height: 100dvh;
-    margin-top: 0;
-}
-
-@media (max-height: 420px) {
-    .janela {
-        gap: 2px;
-        padding-block: 4px;
-    }
-
-    h1 {
-        font-size: 18px;
-    }
-
-    .aba-menu {
-        padding-block: 6px;
-    }
-}
-
-@media (max-width: 560px) {
-    .grade-layout {
-        grid-template-columns: minmax(112px, 20%) minmax(0, 1fr);
-    }
-
-    .painel-grade {
-        padding-inline: 8px;
-    }
-
-    .configuracao-grade {
-        flex-wrap: wrap;
-        gap: 6px;
-    }
-}
